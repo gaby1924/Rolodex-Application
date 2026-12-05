@@ -3,8 +3,8 @@ Name: Gabriela Malaka
 Date: 12/05/2026
 Assignment: SDC320L 4.2 Project: Database Interactions
 Description: Manages SQLite database initialization, table creation, and full CRUD
-(Create, Read, Update, Delete) queries for Contacts and Addresses without pre-seeding
-placeholder records.
+(Create, Read, Update, Delete) queries for Contacts and Addresses using System.Data.SQLite
+without pre-seeding placeholder records.
 */
 
 using SqliteConnection = System.Data.SQLite.SQLiteConnection;
@@ -16,7 +16,7 @@ public class DatabaseManager
     // ACCESS SPECIFIER (private): Connection string is encapsulated inside DatabaseManager
     private readonly string _connectionString;
 
-    // CONSTRUCTORS: Overloaded constructors supporting default database file or custom path
+    // CONSTRUCTORS: Overloaded constructors supporting default database file in AppContext.BaseDirectory or a custom path
     public DatabaseManager() : this($"Data Source={Path.Combine(AppContext.BaseDirectory, "rolodex.db")}")
     {
     }
@@ -65,58 +65,77 @@ public class DatabaseManager
             cmd2.ExecuteNonQuery();
     }
 
-    // CREATE: Inserts Address first, retrieves AddressId, then inserts Contact
+    // CREATE: Inserts Address first, retrieves connection.LastInsertRowId, then inserts Contact inside a transaction
     public void AddContact(Contact contact)
     {
         using var connection = new SqliteConnection(_connectionString);
         connection.Open();
 
-        string insertAddressSql = @"
-            INSERT INTO Addresses (Street, City, State, ZipCode)
-            VALUES (@Street, @City, @State, @ZipCode);
-            SELECT last_insert_rowid();";
-
-        long addressId;
-        using (var addrCmd = new SqliteCommand(insertAddressSql, connection))
+        using var transaction = connection.BeginTransaction();
+        try
         {
-            addrCmd.Parameters.AddWithValue("@Street", contact.ContactAddress.Street);
-            addrCmd.Parameters.AddWithValue("@City", contact.ContactAddress.City);
-            addrCmd.Parameters.AddWithValue("@State", contact.ContactAddress.State);
-            addrCmd.Parameters.AddWithValue("@ZipCode", contact.ContactAddress.ZipCode);
-            addressId = (long)(addrCmd.ExecuteScalar() ?? 0);
+            string insertAddressSql = @"
+                INSERT INTO Addresses (Street, City, State, ZipCode)
+                VALUES (@Street, @City, @State, @ZipCode);";
+
+            using (var addrCmd = new SqliteCommand(insertAddressSql, connection, transaction))
+            {
+                addrCmd.Parameters.AddWithValue("@Street", contact.ContactAddress.Street);
+                addrCmd.Parameters.AddWithValue("@City", contact.ContactAddress.City);
+                addrCmd.Parameters.AddWithValue("@State", contact.ContactAddress.State);
+                addrCmd.Parameters.AddWithValue("@ZipCode", contact.ContactAddress.ZipCode);
+                addrCmd.ExecuteNonQuery();
+            }
+
+            // System.Data.SQLite exposes LastInsertRowId directly on the open SQLiteConnection
+            long addressId = connection.LastInsertRowId;
+
+            string insertContactSql = @"
+                INSERT INTO Contacts (ContactType, FirstName, LastName, Email, PhoneNumber, CompanyName, JobTitle, Relationship, Birthday, AddressId)
+                VALUES (@ContactType, @FirstName, @LastName, @Email, @PhoneNumber, @CompanyName, @JobTitle, @Relationship, @Birthday, @AddressId);";
+
+            using (var contactCmd = new SqliteCommand(insertContactSql, connection, transaction))
+            {
+                contactCmd.Parameters.AddWithValue("@ContactType", contact.GetContactCategory());
+                contactCmd.Parameters.AddWithValue("@FirstName", contact.FirstName);
+                contactCmd.Parameters.AddWithValue("@LastName", contact.LastName);
+                contactCmd.Parameters.AddWithValue("@Email", contact.Email);
+                contactCmd.Parameters.AddWithValue("@PhoneNumber", contact.PhoneNumber);
+                contactCmd.Parameters.AddWithValue("@AddressId", addressId);
+
+                if (contact is BusinessContact biz)
+                {
+                    contactCmd.Parameters.AddWithValue("@CompanyName", biz.CompanyName);
+                    contactCmd.Parameters.AddWithValue("@JobTitle", biz.JobTitle);
+                    contactCmd.Parameters.AddWithValue("@Relationship", DBNull.Value);
+                    contactCmd.Parameters.AddWithValue("@Birthday", DBNull.Value);
+                }
+                else if (contact is PersonalContact per)
+                {
+                    contactCmd.Parameters.AddWithValue("@CompanyName", DBNull.Value);
+                    contactCmd.Parameters.AddWithValue("@JobTitle", DBNull.Value);
+                    contactCmd.Parameters.AddWithValue("@Relationship", per.Relationship);
+                    contactCmd.Parameters.AddWithValue("@Birthday", per.Birthday);
+                }
+                else
+                {
+                    throw new InvalidOperationException($"Unsupported contact type: {contact.GetType().Name}");
+                }
+
+                contactCmd.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
         }
-
-        string insertContactSql = @"
-            INSERT INTO Contacts (ContactType, FirstName, LastName, Email, PhoneNumber, CompanyName, JobTitle, Relationship, Birthday, AddressId)
-            VALUES (@ContactType, @FirstName, @LastName, @Email, @PhoneNumber, @CompanyName, @JobTitle, @Relationship, @Birthday, @AddressId);";
-
-        using var contactCmd = new SqliteCommand(insertContactSql, connection);
-        contactCmd.Parameters.AddWithValue("@ContactType", contact.GetContactCategory());
-        contactCmd.Parameters.AddWithValue("@FirstName", contact.FirstName);
-        contactCmd.Parameters.AddWithValue("@LastName", contact.LastName);
-        contactCmd.Parameters.AddWithValue("@Email", contact.Email);
-        contactCmd.Parameters.AddWithValue("@PhoneNumber", contact.PhoneNumber);
-        contactCmd.Parameters.AddWithValue("@AddressId", addressId);
-
-        if (contact is BusinessContact biz)
+        catch (Exception ex)
         {
-            contactCmd.Parameters.AddWithValue("@CompanyName", biz.CompanyName);
-            contactCmd.Parameters.AddWithValue("@JobTitle", biz.JobTitle);
-            contactCmd.Parameters.AddWithValue("@Relationship", DBNull.Value);
-            contactCmd.Parameters.AddWithValue("@Birthday", DBNull.Value);
+            transaction.Rollback();
+            Console.WriteLine($"Database Error while saving contact: {ex.Message}");
+            throw;
         }
-        else if (contact is PersonalContact per)
-        {
-            contactCmd.Parameters.AddWithValue("@CompanyName", DBNull.Value);
-            contactCmd.Parameters.AddWithValue("@JobTitle", DBNull.Value);
-            contactCmd.Parameters.AddWithValue("@Relationship", per.Relationship);
-            contactCmd.Parameters.AddWithValue("@Birthday", per.Birthday);
-        }
-
-        contactCmd.ExecuteNonQuery();
     }
 
-    // READ: Retrieves all contacts joined with their Address records
+    // READ: Retrieves all contacts joined with their Address records (optionally filtered by last name initial)
     public List<Contact> GetAllContacts(string? lastNameInitial = null)
     {
         List<Contact> results = new List<Contact>();
@@ -150,6 +169,7 @@ public class DatabaseManager
         return results;
     }
 
+    // READ (Single): Retrieves a specific contact and its linked Address by ContactId
     public Contact? GetContactById(int contactId)
     {
         using var connection = new SqliteConnection(_connectionString);
@@ -170,56 +190,72 @@ public class DatabaseManager
         return reader.Read() ? MapReaderToContact(reader) : null;
     }
 
-    // UPDATE: Updates both Contacts and linked Addresses tables in SQLite
+    // UPDATE: Updates both Contacts and linked Addresses tables in SQLite inside a transaction
     public bool UpdateContact(Contact contact)
     {
         using var connection = new SqliteConnection(_connectionString);
         connection.Open();
 
-        string updateAddressSql = @"
-            UPDATE Addresses
-            SET Street = @Street, City = @City, State = @State, ZipCode = @ZipCode
-            WHERE AddressId = @AddressId;";
-
-        using (var addrCmd = new SqliteCommand(updateAddressSql, connection))
+        using var transaction = connection.BeginTransaction();
+        try
         {
-            addrCmd.Parameters.AddWithValue("@Street", contact.ContactAddress.Street);
-            addrCmd.Parameters.AddWithValue("@City", contact.ContactAddress.City);
-            addrCmd.Parameters.AddWithValue("@State", contact.ContactAddress.State);
-            addrCmd.Parameters.AddWithValue("@ZipCode", contact.ContactAddress.ZipCode);
-            addrCmd.Parameters.AddWithValue("@AddressId", contact.ContactAddress.AddressId);
-            addrCmd.ExecuteNonQuery();
+            string updateAddressSql = @"
+                UPDATE Addresses
+                SET Street = @Street, City = @City, State = @State, ZipCode = @ZipCode
+                WHERE AddressId = @AddressId;";
+
+            using (var addrCmd = new SqliteCommand(updateAddressSql, connection, transaction))
+            {
+                addrCmd.Parameters.AddWithValue("@Street", contact.ContactAddress.Street);
+                addrCmd.Parameters.AddWithValue("@City", contact.ContactAddress.City);
+                addrCmd.Parameters.AddWithValue("@State", contact.ContactAddress.State);
+                addrCmd.Parameters.AddWithValue("@ZipCode", contact.ContactAddress.ZipCode);
+                addrCmd.Parameters.AddWithValue("@AddressId", contact.ContactAddress.AddressId);
+                addrCmd.ExecuteNonQuery();
+            }
+
+            string updateContactSql = @"
+                UPDATE Contacts
+                SET FirstName = @FirstName, LastName = @LastName, Email = @Email, PhoneNumber = @PhoneNumber,
+                    CompanyName = @CompanyName, JobTitle = @JobTitle, Relationship = @Relationship, Birthday = @Birthday
+                WHERE ContactId = @ContactId;";
+
+            int rowsAffected;
+            using (var contactCmd = new SqliteCommand(updateContactSql, connection, transaction))
+            {
+                contactCmd.Parameters.AddWithValue("@FirstName", contact.FirstName);
+                contactCmd.Parameters.AddWithValue("@LastName", contact.LastName);
+                contactCmd.Parameters.AddWithValue("@Email", contact.Email);
+                contactCmd.Parameters.AddWithValue("@PhoneNumber", contact.PhoneNumber);
+                contactCmd.Parameters.AddWithValue("@ContactId", contact.ContactId);
+
+                if (contact is BusinessContact biz)
+                {
+                    contactCmd.Parameters.AddWithValue("@CompanyName", biz.CompanyName);
+                    contactCmd.Parameters.AddWithValue("@JobTitle", biz.JobTitle);
+                    contactCmd.Parameters.AddWithValue("@Relationship", DBNull.Value);
+                    contactCmd.Parameters.AddWithValue("@Birthday", DBNull.Value);
+                }
+                else if (contact is PersonalContact per)
+                {
+                    contactCmd.Parameters.AddWithValue("@CompanyName", DBNull.Value);
+                    contactCmd.Parameters.AddWithValue("@JobTitle", DBNull.Value);
+                    contactCmd.Parameters.AddWithValue("@Relationship", per.Relationship);
+                    contactCmd.Parameters.AddWithValue("@Birthday", per.Birthday);
+                }
+
+                rowsAffected = contactCmd.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
+            return rowsAffected > 0;
         }
-
-        string updateContactSql = @"
-            UPDATE Contacts
-            SET FirstName = @FirstName, LastName = @LastName, Email = @Email, PhoneNumber = @PhoneNumber,
-                CompanyName = @CompanyName, JobTitle = @JobTitle, Relationship = @Relationship, Birthday = @Birthday
-            WHERE ContactId = @ContactId;";
-
-        using var contactCmd = new SqliteCommand(updateContactSql, connection);
-        contactCmd.Parameters.AddWithValue("@FirstName", contact.FirstName);
-        contactCmd.Parameters.AddWithValue("@LastName", contact.LastName);
-        contactCmd.Parameters.AddWithValue("@Email", contact.Email);
-        contactCmd.Parameters.AddWithValue("@PhoneNumber", contact.PhoneNumber);
-        contactCmd.Parameters.AddWithValue("@ContactId", contact.ContactId);
-
-        if (contact is BusinessContact biz)
+        catch (Exception ex)
         {
-            contactCmd.Parameters.AddWithValue("@CompanyName", biz.CompanyName);
-            contactCmd.Parameters.AddWithValue("@JobTitle", biz.JobTitle);
-            contactCmd.Parameters.AddWithValue("@Relationship", DBNull.Value);
-            contactCmd.Parameters.AddWithValue("@Birthday", DBNull.Value);
+            transaction.Rollback();
+            Console.WriteLine($"Database Error while updating contact: {ex.Message}");
+            throw;
         }
-        else if (contact is PersonalContact per)
-        {
-            contactCmd.Parameters.AddWithValue("@CompanyName", DBNull.Value);
-            contactCmd.Parameters.AddWithValue("@JobTitle", DBNull.Value);
-            contactCmd.Parameters.AddWithValue("@Relationship", per.Relationship);
-            contactCmd.Parameters.AddWithValue("@Birthday", per.Birthday);
-        }
-
-        return contactCmd.ExecuteNonQuery() > 0;
     }
 
     // DELETE: Deletes a contact and its associated address record from SQLite
@@ -231,19 +267,30 @@ public class DatabaseManager
         using var connection = new SqliteConnection(_connectionString);
         connection.Open();
 
-        using (var delContact = new SqliteCommand("DELETE FROM Contacts WHERE ContactId = @Id;", connection))
+        using var transaction = connection.BeginTransaction();
+        try
         {
-            delContact.Parameters.AddWithValue("@Id", contactId);
-            delContact.ExecuteNonQuery();
-        }
+            using (var delContact = new SqliteCommand("DELETE FROM Contacts WHERE ContactId = @Id;", connection, transaction))
+            {
+                delContact.Parameters.AddWithValue("@Id", contactId);
+                delContact.ExecuteNonQuery();
+            }
 
-        using (var delAddr = new SqliteCommand("DELETE FROM Addresses WHERE AddressId = @AddrId;", connection))
+            using (var delAddr = new SqliteCommand("DELETE FROM Addresses WHERE AddressId = @AddrId;", connection, transaction))
+            {
+                delAddr.Parameters.AddWithValue("@AddrId", existing.ContactAddress.AddressId);
+                delAddr.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
+            return true;
+        }
+        catch (Exception ex)
         {
-            delAddr.Parameters.AddWithValue("@AddrId", existing.ContactAddress.AddressId);
-            delAddr.ExecuteNonQuery();
+            transaction.Rollback();
+            Console.WriteLine($"Database Error while deleting contact: {ex.Message}");
+            throw;
         }
-
-        return true;
     }
 
     // ACCESS SPECIFIER (private): Hydrates concrete BusinessContact or PersonalContact from SQLite row
@@ -264,7 +311,7 @@ public class DatabaseManager
             reader.GetString(14)
         );
 
-        if (type == "BUSINESS")
+        if (type.StartsWith("BUSINESS", StringComparison.OrdinalIgnoreCase))
         {
             string company = reader.IsDBNull(6) ? "N/A" : reader.GetString(6);
             string title = reader.IsDBNull(7) ? "N/A" : reader.GetString(7);
