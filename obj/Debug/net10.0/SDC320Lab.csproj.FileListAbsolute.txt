@@ -73,3 +73,4 @@ C:\ADV OOP IN C#\SDC320Lab\bin\Debug\net10.0\runtimes\win\lib\netcoreapp3.0\Syst
 C:\ADV OOP IN C#\SDC320Lab\obj\Debug\net10.0\SDC320Lab.csproj.Up2Date
 C:\ADV OOP IN C#\SDC320Lab\obj\Debug\net10.0\SDC320Lab.genruntimeconfig.cache
 C:\ADV OOP IN C#\SDC320Lab\obj\Debug\net10.0\ref\SDC320Lab.dll
+C:\ADV OOP IN C#\SDC320Lab\obj\Debug\net10.0\SDC320Lab.sourcelink.json
