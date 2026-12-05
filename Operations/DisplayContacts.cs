@@ -11,6 +11,7 @@ public class DisplayContacts : ContactOperation
 {
     // ACCESS SPECIFIER (private): Optional pre-set category filter encapsulated inside DisplayContacts
     private readonly string? _categoryFilter;
+    private readonly DatabaseManager _dbManager;
 
     // CONSTRUCTORS: Overloaded constructors allowing default interactive display or pre-filtered display
     public DisplayContacts(DatabaseManager dbManager) : this(dbManager, null)
@@ -19,6 +20,7 @@ public class DisplayContacts : ContactOperation
 
     public DisplayContacts(DatabaseManager dbManager, string? categoryFilter) : base(dbManager)
     {
+        _dbManager = dbManager;
         _categoryFilter = categoryFilter;
     }
 
@@ -31,7 +33,7 @@ public class DisplayContacts : ContactOperation
         // If a category filter was passed into the constructor, apply it directly
         if (!string.IsNullOrWhiteSpace(_categoryFilter))
         {
-            PrintContacts(FilterByGroup(DbManager.GetAllContacts(), _categoryFilter));
+            PrintContacts(FilterByGroup(_dbManager.GetAllContacts(), _categoryFilter));
             return;
         }
 
@@ -44,12 +46,12 @@ public class DisplayContacts : ContactOperation
         switch (choice)
         {
             case "1":
-                PrintContacts(DbManager.GetAllContacts());
+                PrintContacts(_dbManager.GetAllContacts());
                 break;
 
             case "2":
                 string initial = PromptRequired("Enter starting letter of last name: ");
-                PrintContacts(DbManager.GetAllContacts(initial));
+                PrintContacts(_dbManager.GetAllContacts(initial));
                 break;
 
             case "3":
@@ -89,15 +91,20 @@ public class DisplayContacts : ContactOperation
             return;
         }
 
-        List<Contact> filtered = FilterByGroup(DbManager.GetAllContacts(), selectedGroup);
+        List<Contact> filtered = FilterByGroup(_dbManager.GetAllContacts(), selectedGroup);
         PrintContacts(filtered);
     }
 
     // ACCESS SPECIFIER (private): Encapsulates single-contact lookup by database ID
     private void DisplayById()
     {
-        int id = PromptInt("Enter Contact ID: ");
-        Contact? contact = DbManager.GetContactById(id);
+        string idInput = PromptRequired("Enter Contact ID: ");
+        if (!int.TryParse(idInput, out int id))
+        {
+            Console.WriteLine("Invalid Contact ID.");
+            return;
+        }
+        Contact? contact = _dbManager.GetContactById(id);
 
         if (contact == null)
         {
