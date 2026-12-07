@@ -49,6 +49,14 @@
             "System.Data.SQLite": {
               "target": "Package",
               "version": "[1.0.116, )"
+            },
+            "System.Data.SqlClient": {
+              "target": "Package",
+              "version": "[4.8.6, )"
+            },
+            "System.Drawing.Common": {
+              "target": "Package",
+              "version": "[4.7.2, )"
             }
           },
           "imports": [

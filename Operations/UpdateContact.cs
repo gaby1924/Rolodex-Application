@@ -10,8 +10,11 @@ which group the contact belongs to: Business, Family, or Friends.
 public class UpdateContact : ContactOperation
 {
     // CONSTRUCTOR: Chains contact list up to abstract ContactOperation base class.
+    private readonly DatabaseManager dbManager;
+
     public UpdateContact(DatabaseManager dbManager) : base(dbManager)
     {
+        this.dbManager = dbManager;
     }
 
     // ABSTRACTION IMPLEMENTATION: Uses protected FindContactByName() from base class
