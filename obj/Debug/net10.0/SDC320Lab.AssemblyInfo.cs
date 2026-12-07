@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SDC320Lab")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2285d435d5853d08c17168751efe85338b2addc8")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9102e1735e2bfa55a4b81b27ff93ecccce820f3d")]
 [assembly: System.Reflection.AssemblyProductAttribute("SDC320Lab")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SDC320Lab")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
