@@ -1,7 +1,7 @@
 /*
 Name: Gabriela Malaka
 Date: 12/05/2026
-Assignment: SDC320L 4.2 Project: Database Interactions
+Assignment: SDC320 LAB PROJECT - WEEK 5
 Description: Manages SQLite database initialization, table creation, and full CRUD
 (Create, Read, Update, Delete) queries for Contacts and Addresses using System.Data.SQLite
 without pre-seeding placeholder records.

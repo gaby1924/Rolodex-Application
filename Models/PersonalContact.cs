@@ -1,7 +1,7 @@
 /*
 Name: Gabriela Malaka
 Date: 12/05/2026
-Assignment: SDC320L 4.2 Project: Database Interactions
+Assignment: SDC320 LAB PROJECT - WEEK 5
 Description: Derived class for personal contacts persisted in SQLite.
 Demonstrates inheritance, constructor overloading/chaining, and abstract overrides.
 */

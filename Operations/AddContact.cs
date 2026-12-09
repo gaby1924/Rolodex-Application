@@ -1,7 +1,7 @@
 /*
 Name: Gabriela Malaka
 Date: 12/05/2026
-Assignment: SDC320L 4.2 Project: Database Interactions
+Assignment: SDC320 LAB PROJECT - WEEK 5
 Description: Derived operation class responsible for collecting contact details
 and saving new BusinessContact or PersonalContact records to the SQLite database.
 */

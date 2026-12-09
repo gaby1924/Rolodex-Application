@@ -1,7 +1,7 @@
 /*
 Name: Gabriela Malaka
 Date: 12/02/2026
-Assignment: SDC320 LAB PROJECT - WEEK 4
+Assignment: SDC320 LAB PROJECT - WEEK 5
 Description: Base Contact class containing shared attributes for all 
 contact types. Demonstrates composition via the Address property.
 */

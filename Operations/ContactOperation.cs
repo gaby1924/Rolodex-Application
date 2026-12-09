@@ -1,7 +1,7 @@
 /*
 Name: Gabriela Malaka
 Date: 12/02/2026
-Assignment: SDC320 LAB PROJECT - WEEK 4
+Assignment: SDC320 LAB PROJECT - WEEK 5
 Description: Abstract base class for all Rolodex CRUD operations inside the Operations folder.
 Provides shared protected access to the contact collection and input/search helpers.
 */

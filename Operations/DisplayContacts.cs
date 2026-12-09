@@ -1,7 +1,7 @@
 /*
 Name: Gabriela Malaka
 Date: 12/05/2026
-Assignment: SDC320L 4.2 Project: Database Interactions
+Assignment: SDC320 LAB PROJECT - WEEK 5
 Description: Displays contacts stored in the SQLite database alphabetically,
 filtered by last name initial, filtered by group (Business, Family, or Friends),
 or individually by Contact ID.
@@ -81,7 +81,7 @@ public class DisplayContacts : ContactOperation
         {
             "1" => "Business",
             "2" => "Family",
-            "3" => "Friend",
+            "3" => "Friends",
             _ => null
         };
 

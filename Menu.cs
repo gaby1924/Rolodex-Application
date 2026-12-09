@@ -1,7 +1,7 @@
 /*
 Name: Gabriela Malaka
 Date: 12/02/2026
-Assignment: SDC320 LAB PROJECT Week 4
+Assignment: SDC320 LAB PROJECT - WEEK 5
 Description: This file contains the code for displaying the menu
 of the Rolodex/Contact Management application. The menu consists of several
 options for the user to select from:

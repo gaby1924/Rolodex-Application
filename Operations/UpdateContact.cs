@@ -1,7 +1,7 @@
 /*
 Name: Gabriela Malaka
 Date: 12/02/2026
-Assignment: SDC320 LAB PROJECT - WEEK 4
+Assignment: SDC320 LAB PROJECT - WEEK 5
 Description: This file contains the code for updating an existing contact
 in the Rolodex/Contact Management application. The user can modify a contact's
 details such as first name, last name, phone number, email address, and 

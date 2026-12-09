@@ -1,7 +1,7 @@
 ﻿/*
 Name: Gabriela Malaka
 Date: 12/02/2026
-Assignment: SDC320 LAB PROJECT - WEEK 4
+Assignment: SDC320 LAB PROJECT - WEEK 5
 Description: this is the main program file for the Rolodex/Contact
 Management application. This file contains the main program logic
 for adding, updating, removing, and displaying contacts.*/
