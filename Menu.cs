@@ -30,6 +30,7 @@ public class Menu
     public int GetUserChoice()
     {
         Console.Write("Enter your choice: ");
-        return Convert.ToInt32((Console.ReadLine()));
+        string? input = Console.ReadLine();
+        return int.TryParse(input, out int choice) ? choice : -1;
     }
 }

@@ -12,11 +12,13 @@ public abstract class ContactOperation
     // ACCESS SPECIFIER (protected): Allows derived operation classes (AddContact, RemoveContact,
     // UpdateContact, DisplayContacts) to read/modify the list while hiding it from outside callers.
     protected readonly List<Contact> Contacts;
+    protected readonly DatabaseManager DbManager;
 
     // ACCESS SPECIFIER (protected): Ensures that only derived classes can access this constructor.
     protected ContactOperation(DatabaseManager dbManager)
     {
         Contacts = new List<Contact>();
+        DbManager = dbManager;
     }
 
     // ABSTRACTION: Forces all derived classes to implement their specific operation logic.
@@ -44,6 +46,19 @@ public abstract class ContactOperation
                 return input.Trim();
             }
             Console.WriteLine("This field cannot be empty. Please try again.");
+        }
+    }
+
+    protected int PromptInt(string label)
+    {
+        while (true)
+        {
+            string input = PromptRequired(label);
+            if (int.TryParse(input, out int value))
+            {
+                return value;
+            }
+            Console.WriteLine("Invalid number. Please enter a whole number.");
         }
     }
 }

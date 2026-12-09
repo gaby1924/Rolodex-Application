@@ -22,7 +22,7 @@ public class UpdateContact : ContactOperation
     public override void Execute()
     {
         Console.WriteLine("\n--- UPDATE CONTACT ---");
-        Contact? target = FindContactByName();
+        Contact? target = FindContactByNameInDatabase();
 
         if (target == null)
         {
@@ -33,8 +33,26 @@ public class UpdateContact : ContactOperation
         Console.WriteLine("Press Enter on any prompt to keep the current value.");
         target.PhoneNumber = PromptOptionalUpdate("Phone Number", target.PhoneNumber);
         target.Email = PromptOptionalUpdate("Email", target.Email);
+        target.UpdateSpecificDetails();
 
-        Console.WriteLine("Phone number and email updated successfully.");
+        if (dbManager.UpdateContact(target))
+        {
+            Console.WriteLine("Phone number and email updated successfully.");
+        }
+        else
+        {
+            Console.WriteLine("Unable to update the contact.");
+        }
+    }
+
+    private Contact? FindContactByNameInDatabase()
+    {
+        string first = PromptRequired("Enter First Name: ");
+        string last = PromptRequired("Enter Last Name: ");
+
+        return dbManager.GetAllContacts().FirstOrDefault(contact =>
+            contact.FirstName.Equals(first, StringComparison.OrdinalIgnoreCase) &&
+            contact.LastName.Equals(last, StringComparison.OrdinalIgnoreCase));
     }
 
     // ACCESS SPECIFIER (private): Internal helper used only by UpdateContact.
