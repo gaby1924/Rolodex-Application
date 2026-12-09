@@ -16,7 +16,7 @@ public class Menu
     public void DisplayMenu()
     {
         Console.WriteLine("--------------------------------------");
-        Console.WriteLine("SDC320 LAB PROJECT - WEEK 4");
+        Console.WriteLine("SDC320 LAB PROJECT - WEEK 5");
         Console.WriteLine("Rolodex Application by Gabriela Malaka");
         Console.WriteLine("--------------------------------------");
         Console.WriteLine("\nWelcome to the Rolodex Application");

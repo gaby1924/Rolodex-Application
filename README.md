@@ -1,33 +1,42 @@
 # Rolodex & Contact Management Application
 
 ## Project Overview
-This Rolodex Application is an Object-Oriented Programming (OOP) console application developed in C#. Designed as a modular, extensible contact management system, it allows users to organize various types of
-contacts while demonstrating core OOP pillars—specifically **inheritance**, **composition**, and **encapsulation**.
+The **Rolodex & Contact Management Application** is a modular, console-based Object-Oriented Programming (OOP) system built in **C# (.NET 10.0)**. Designed around clean architectural separation, the application enables users to manage personal and professional contacts with persistent **SQLite** storage while demonstrating core OOP principles: **encapsulation**, **inheritance**, **composition**, and **polymorphism**.
 
-This project is structured for incremental development over a five-week course term, with Phase 1 establishing the foundational data models, user interaction loops, and menu navigation.
+---
 
-## Features & Implementation (Phase 1)
-- **Interactive Console Menu:** A clean user interface allowing navigation through options like adding, updating, removing, and displaying contacts.
-- **Inheritance Structure:** 
-  - A robust base class (`Contact`) containing shared attributes across all contact types.
-  - Derived child classes (`BusinessContact` and `PersonalContact`) that specialize records for professional and personal relationships.
-- **Composition Architecture:** 
-  - A dedicated `Address` class embedded directly within the `Contact` class ("has-a" relationship) to eliminate duplicate location logic.
-- **Documentation:** Fully documented classes featuring comprehensive header blocks and inline indicators marking inheritance and composition logic.
+## Core Architecture & OOP Principles
+* **Inheritance:** A base `Contact` class defines shared attributes and behaviors, extended by specialized derived classes (`BusinessContact` and `PersonalContact`) to handle context-specific fields.
+* **Composition:** A standalone `Address` class is embedded within `Contact` (*"has-a"* relationship), centralizing physical location data and validation without duplicating code.
+* **Encapsulation & Modularity:** Business logic, data models, and user interface concerns are separated into distinct namespaces and directories (`Models`, `Operations`, and `Menu`), keeping each class focused on a single responsibility.
+* **Persistent Storage:** Integrates a local SQLite database (`rolodex.db`) to ensure contact records persist across sessions.
+
+---
+
+## Key Features
+* **Interactive Console Menu:** Streamlined CLI navigation (`Menu.cs`) for managing contact workflows.
+* **Full CRUD Operations:**
+  * **Add Contacts:** Create new personal or business records with structured address details.
+  * **Display Contacts:** View and filter stored contacts (alphabetically, by last initial, or by contact group).
+  * **Update Contacts:** Modify existing contact fields and location information.
+  * **Remove Contacts:** Safely delete records from the Rolodex.
+
+---
 
 ## Project Structure
-RolodexApp/
-* Program.cs - Main entry point and application loop
-* Menu.cs - User interface and option handling
-
-Models/ - Data Models (OOP Core)
-* Address.cs - Composition class for physical locations
-* Contact.cs - Base class for all contact records
-* BusinessContact.cs - Derived class for professional contacts
-* PersonalContact.cs - Derived class for personal (family/friends) contacts
-
-Operations/ - Service & Logic Classes (Upcoming Phases)
-* AddContact.cs - User can add a contact
-* RemoveContact.cs - User can delete a contact
-* UpdateContact.cs - User can update an existing contact
-* DisplayContacts.cs - Displays all contacts alphabetically, by last initial, or by group
+```text
+Rolodex-Application/
+├── Models/                 # Core OOP data models
+│   ├── Address.cs          # Composition class for physical addresses
+│   ├── Contact.cs          # Base contact class
+│   ├── BusinessContact.cs  # Derived class for professional contacts
+│   └── PersonalContact.cs  # Derived class for personal contacts
+├── Operations/             # Modular CRUD service classes
+│   ├── AddContact.cs       # Handles contact creation
+│   ├── DisplayContacts.cs  # Handles sorting, filtering, and console output
+│   ├── RemoveContact.cs    # Handles contact deletion
+│   └── UpdateContact.cs    # Handles record modifications
+├── Menu.cs                 # Console UI and menu routing
+├── Program.cs              # Application entry point
+├── SDC320Lab.csproj        # .NET 10.0 project configuration
+└── rolodex.db              # SQLite database file
